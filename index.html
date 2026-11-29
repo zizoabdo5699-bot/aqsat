@@ -166,7 +166,7 @@ input.big{font-size:26px;font-weight:800;text-align:center;padding:14px}
 .bkb button:active{box-shadow:0 1px 0 #02061a99;transform:translateY(3px) scale(.98)}
 .bkb button.y{background:linear-gradient(180deg,#ffd75a,#f0aa14);color:#2a1d00;border-color:#ffe28a;box-shadow:0 4px 0 #8a5d00}
 .bkb button.p{background:linear-gradient(180deg,#3a74e8,#1d4fc2);border-color:#6aa0ff;color:#fff}
-</style>
+#bkpill{position:fixed;left:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--yl);color:#10286b;border:0;border-radius:24px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0005}</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -201,8 +201,9 @@ function pname(id){return (person(id)||{name:'؟'}).name}
 /* storage */
 function openDB(){return new Promise(function(res,rej){var r=indexedDB.open('aqsat',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function idb(mode,fn){return new Promise(function(res,rej){if(!db){res(null);return}var t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=function(){res(q&&q.result)};t.onerror=t.onabort=function(){rej(t.error)}})}
-function mirror(){try{if(S&&S.inst&&S.inst.length){var j=JSON.stringify(S);localStorage.setItem('aqsat_mirror',j);localStorage.setItem('aqsat_seen','1');if(db){var k='snap_'+(Math.floor(Date.now()/864e5)%3);db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(j),k)}}else{localStorage.removeItem('aqsat_mirror');localStorage.removeItem('aqsat_seen');if(db)[0,1,2].forEach(function(i){db.transaction('kv','readwrite').objectStore('kv').delete('snap_'+i)})}}catch(e){}}
-function save(){mirror();return idb('readwrite',function(s){return s.put(JSON.parse(JSON.stringify(S)),'state')}).catch(function(){toast('تعذر الحفظ على الجهاز')})}
+function mirror(){try{if(S&&S.inst&&S.inst.length){var j=JSON.stringify(S);localStorage.setItem('aqsat_mirror',j);localStorage.setItem('aqsat_seen','1');if(db){var k='snap_'+(Math.floor(Date.now()/864e5)%3);db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(j),k)}}}catch(e){}}
+var noChg=false;
+function save(){if(S&&!noChg)S.chg=Date.now();noChg=false;mirror();return idb('readwrite',function(s){return s.put(JSON.parse(JSON.stringify(S)),'state')}).catch(function(){toast('تعذر الحفظ على الجهاز')})}
 function bestSnap(){return new Promise(function(res){var best=null;try{var m=localStorage.getItem('aqsat_mirror');if(m){var o=JSON.parse(m);if(o&&o.inst&&o.inst.length)best=o}}catch(e){}
   if(!db||best){res(best);return}
   var n=0;[0,1,2].forEach(function(i){var q=db.transaction('kv','readonly').objectStore('kv').get('snap_'+i);q.onsuccess=function(){var o=q.result;if(o&&o.inst&&o.inst.length&&(!best||o.inst.length>best.inst.length))best=o;if(++n===3)res(best)};q.onerror=function(){if(++n===3)res(best)}})})}
@@ -248,9 +249,13 @@ function fbar(){
 }
 function statBoxes(s){return '<div class="stats"><div class="stat r"><b>'+s.late+'</b><small>أقساط متأخرة</small></div><div class="stat g"><b>'+s.done+'</b><small>أقساط خالصة</small></div><div class="stat b"><b>'+fm(s.mon)+'</b><small>المطلوب شهرياً</small></div></div>'}
 function setI(oc,icn,cl,t,sb){return '<button class="set" onclick="'+oc+'"><span class="si '+cl+'">'+ic(icn)+'</span><span class="tx">'+t+'<small>'+sb+'</small></span>'+ic('chev')+'</button>'}
-function render(){
+function render(){try{updPill()}catch(e){}
+  return render0();}
+function updPill(){var d=!S.lastBackup||(S.chg||0)>Date.parse(S.lastBackup);if(!S.inst||!S.inst.length)d=false;var p=document.getElementById('bkpill');if(!d){if(p)p.remove();return}if(!p){p=document.createElement('button');p.id='bkpill';p.onclick=function(){if(navigator.share)bkShare();else showBackup()};document.body.appendChild(p)}p.textContent='ابعت نسخة 📤'}
+function render0(){
   var days=S.lastBackup?Math.floor((Date.now()-new Date(S.lastBackup))/864e5):null;
-  var warn=(days===null||days>=1)?'<div class="warn" onclick="showBackup()">'+'<span>'+(days===null?'لسه ما عملتش نسخة احتياطية':'آخر نسخة احتياطية من '+days+' يوم')+'</span><b>احفظ الآن</b></div>':'';
+  var dirty=!S.lastBackup||(S.chg||0)>Date.parse(S.lastBackup);
+  var warn=(days===null||days>=1||dirty)?'<div class="warn" onclick="showBackup()">'+'<span>'+(days===null?'لسه ما عملتش نسخة احتياطية':dirty?'فيه تغييرات جديدة لسه ما اتبعتتش':'آخر نسخة احتياطية من '+days+' يوم')+'</span><b>احفظ الآن</b></div>':'';
   if(S.fa&&!vis(S.fa))S.fa='';
   var l=flt(),s=stats(l),h='';
   if(S.tab==='home'){
@@ -496,7 +501,7 @@ function delP(id){if(S.inst.some(function(x){return x.pid===id})){toast('الش�
 /* backup */
 function bkTxt(){return JSON.stringify({v:1,app:'aqsat',state:S})}
 function bkName(){return 'aqsat-backup-'+today()+'.json'}
-function bkMark(){S.lastBackup=new Date().toISOString();save();render()}
+function bkMark(){S.lastBackup=new Date().toISOString();S.chg=Date.now()-1;noChg=true;save();render()}
 function bkMsg(m){var e=$('bkmsg');if(e)e.textContent=m;toast(m)}
 function showBackup(){
   openSh('<h3>نسخة احتياطية</h3><p style="margin:0;color:var(--mut);line-height:1.8">'+(persisted?'🔒 التخزين مثبّت على جهازك. ':'')+'احفظ النسخة في واتساب أو Drive، ولو مسحت بيانات المتصفح أو غيّرت الموبايل ترجّعها من هنا.</p>'+
