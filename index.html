@@ -471,6 +471,53 @@ html:not(.hasbg) .sh{background:rgba(255,255,255,calc(.72 + .25*var(--k)))!impor
 .tl svg{border-radius:10px!important}
 
 .mx td,.mx th{font-size:12px!important}.mx td{padding-left:2px!important;padding-right:2px!important}
+
+/* ===== v22: live icons + joyful page-switch motion (quick) ===== */
+.nav button{position:relative}
+.nvi{display:inline-grid;place-items:center;line-height:0}
+
+/* header icons drop in and settle into place with a spring */
+@keyframes ibIn{0%{opacity:0;transform:translateY(13px) rotate(16deg) scale(.45)}60%{opacity:1;transform:translateY(2px) rotate(6deg) scale(1.12)}82%{transform:translateY(-1px) rotate(-2deg) scale(.99)}100%{opacity:1;transform:none}}
+.ib.pm{animation:ibIn .44s cubic-bezier(.34,1.5,.5,1) backwards!important;animation-delay:calc(min(var(--i,0),4)*40ms)}
+
+/* idle life: the calendar sways, the filter bars breathe */
+@keyframes ibSway{0%,72%,100%{transform:rotate(0)}79%{transform:rotate(-9deg)}86%{transform:rotate(6deg)}93%{transform:rotate(-2deg)}}
+.ib[onclick="showDues()"] svg{animation:ibSway 7s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes ibBreath{0%,64%,100%{transform:scaleX(1)}72%{transform:scaleX(.6)}80%{transform:scaleX(1.12)}90%{transform:scaleX(.94)}}
+.ib[onclick="goFlt()"] svg path{transform-box:fill-box;transform-origin:50% 50%;animation:ibBreath 6s ease-in-out infinite}
+.ib[onclick="goFlt()"] svg path:nth-child(2){animation-delay:.1s}
+.ib[onclick="goFlt()"] svg path:nth-child(3){animation-delay:.2s}
+
+/* nav: the active icon flies in from where it was and springs into place */
+@keyframes navSettle{0%{opacity:.3;transform:translateX(var(--dx,0px)) scale(.5) rotate(-14deg)}55%{opacity:1;transform:translateX(0) scale(1.2) rotate(6deg)}78%{transform:scale(.94) rotate(-2deg)}100%{transform:none;opacity:1}}
+.nav button.on .nvi svg{animation:navSettle .5s cubic-bezier(.3,1.35,.45,1) both}
+/* and keeps a small, slow sign of life while it is the current tab */
+@keyframes ibHop{0%,72%,100%{transform:none}79%{transform:translateY(-3px) scale(1.07)}87%{transform:translateY(1px)}}
+@keyframes ibSwing{0%,72%,100%{transform:rotate(0)}80%{transform:rotate(-11deg)}90%{transform:rotate(4deg)}}
+@keyframes eqUp{0%,55%,100%{transform:scaleY(1)}63%{transform:scaleY(.42)}71%{transform:scaleY(1.4)}81%{transform:scaleY(.78)}}
+.nav button.on[onclick*="home"] .nvi{animation:ibHop 5.6s ease-in-out .55s infinite}
+.nav button.on[onclick*="list"] .nvi{animation:ibSwing 6.4s ease-in-out .55s infinite}
+.nav button.on[onclick*="set"] .nvi{animation:ibSwing 7.6s ease-in-out .55s infinite}
+.nav button.on[onclick*="sum"] .nvi svg path{transform-box:fill-box;transform-origin:50% 100%;animation:eqUp 5.2s ease-in-out .55s infinite}
+.nav button.on[onclick*="sum"] .nvi svg path:nth-child(2){animation-delay:.62s}
+.nav button.on[onclick*="sum"] .nvi svg path:nth-child(3){animation-delay:.74s}
+
+/* joyful bits: a soft ring blooms from the tab you picked, the stamp slams down, the plus spins in */
+@keyframes navRing{0%{opacity:.55;transform:scale(.55)}100%{opacity:0;transform:scale(1.5)}}
+.nav button.on::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid currentColor;pointer-events:none;animation:navRing .5s ease-out both}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-26deg) scale(1.8)}65%{opacity:1;transform:rotate(-3deg) scale(.94)}100%{opacity:.92;transform:rotate(-7deg) scale(1)}}
+.card.pm .stamp{animation:stampIn .34s cubic-bezier(.3,1.4,.5,1) backwards;animation-delay:calc(min(var(--i,0),10)*15ms + 60ms)}
+@keyframes plusIn{0%{opacity:0;transform:rotate(-120deg) scale(.35)}70%{opacity:1;transform:rotate(10deg) scale(1.16)}100%{transform:none;opacity:1}}
+.addb.pm svg{animation:plusIn .45s cubic-bezier(.34,1.4,.5,1) backwards}
+@keyframes artFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hd .l{animation:artFloat 5.4s ease-in-out infinite}
+@keyframes icoBob{0%,76%,100%{transform:none}84%{transform:scale(1.12)}92%{transform:scale(.97)}}
+.tl svg{animation:icoBob 6.2s ease-in-out infinite}
+.tl:nth-child(2) svg{animation-delay:.5s}
+.tl:nth-child(3) svg{animation-delay:1s}
+.ib[role=button]:active{transform:scale(.9) rotate(-6deg)}
+.nav button:active .nvi{transform:scale(.84);transition:transform .1s ease}
+@media (prefers-reduced-motion:reduce){.ib.pm,.nav button.on .nvi,.nav button.on .nvi svg,.nav button.on .nvi svg path,.ib svg,.ib svg path,.tl svg,.hd .l,.card.pm .stamp,.addb.pm svg,.nav button.on::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -572,11 +619,11 @@ function fbar(){
 }
 function statBoxes(s){return '<div class="stats"><div class="stat r"><b>'+s.late+'</b><small>أقساط متأخرة</small></div><div class="stat g"><b>'+s.done+'</b><small>أقساط خالصة</small></div><div class="stat b"><b>'+fm(s.mon)+'</b><small>المطلوب شهرياً</small></div></div>'}
 function setI(oc,icn,cl,t,sb){return '<button class="set" onclick="'+oc+'"><span class="si '+cl+'">'+ic(icn)+'</span><span class="tx">'+t+'<small>'+sb+'</small></span>'+ic('chev')+'</button>'}
-var _mt=null;
+var _mt=null,_pmT=null;
 function motion(){try{var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||_mt===S.tab){_mt=S.tab;return}_mt=S.tab;
  var app=$('app'),i=0;
  app.querySelectorAll('.hd h1').forEach(function(h){var n=0;(function walk(el){Array.prototype.slice.call(el.childNodes).forEach(function(c){if(c.nodeType===3){var f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(function(w){if(!w)return;if(/^\s+$/.test(w)){f.appendChild(document.createTextNode(' '));return}var sp=document.createElement('span');sp.className='w';sp.style.setProperty('--i',n++);sp.textContent=w;f.appendChild(sp)});c.parentNode.replaceChild(f,c)}else if(c.nodeType===1)walk(c)})})(h)});
- app.querySelectorAll('.hd p,.hd .ib,.hd .l,.warn,.addb,.flt,.tl,.stat,.t4>div,.box,.card,.set,.promo,.empty').forEach(function(e){e.classList.add('pm');e.style.setProperty('--i',i++)});setTimeout(function(){app.querySelectorAll('.pm').forEach(function(e){e.classList.remove('pm')});app.querySelectorAll('.w').forEach(function(e){e.style.animation='none'})},2800)}catch(e){}}
+ app.querySelectorAll('.hd p,.hd .ib,.hd .l,.warn,.addb,.flt,.tl,.stat,.t4>div,.box,.card,.set,.promo,.empty').forEach(function(e){e.classList.add('pm');e.style.setProperty('--i',i++)});if(_pmT)clearTimeout(_pmT);_pmT=setTimeout(function(){app.querySelectorAll('.pm').forEach(function(e){e.classList.remove('pm')});app.querySelectorAll('.w').forEach(function(e){e.style.animation='none'})},2800)}catch(e){}}
 function render(){try{updPill()}catch(e){}
   var r=render0();motion();return r;}
 function updPill(){var d=!S.lastBackup||(S.chg||0)>Date.parse(S.lastBackup);if(!S.inst||!S.inst.length)d=false;var p=document.getElementById('bkpill');if(!d){if(p)p.remove();return}if(!p){p=document.createElement('button');p.id='bkpill';p.onclick=function(){if(navigator.share)bkShare();else showBackup()};document.body.appendChild(p)}p.textContent='ابعت نسخة 📤'}
@@ -605,9 +652,10 @@ function render0(){
      '<div class="promo">'+art()+'<h2>إدارة أسهل .. <b>تحكم أفضل</b></h2></div></div>';
   }
   var nv=[['home','home','الرئيسية'],['list','list','السجل'],['sum','chart','التقارير'],['set','gear','الإعدادات']];
-  $('app').innerHTML=h+'<nav class="nav">'+nv.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')">'+ic(n[1])+n[2]+'</button>'}).join('')+(dirty&&S.inst&&S.inst.length?'<button class="nvb" onclick="if(navigator.share)bkShare();else showBackup()" aria-label="ابعت نسخة">'+ic('save')+'</button>':'')+'</nav>';
+  $('app').innerHTML=h+'<nav class="nav">'+nv.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span class="nvi">'+ic(n[1])+'</span>'+n[2]+'</button>'}).join('')+(dirty&&S.inst&&S.inst.length?'<button class="nvb" onclick="if(navigator.share)bkShare();else showBackup()" aria-label="ابعت نسخة">'+ic('save')+'</button>':'')+'</nav>';
 }
-function go(t){S.tab=t;save();render();window.scrollTo(0,0)}
+function go(t){var pv=document.querySelector('.nav button.on'),pr=pv?pv.getBoundingClientRect():null;S.tab=t;save();render();window.scrollTo(0,0);navFly(pr)}
+function navFly(pr){try{if(!pr)return;var b=document.querySelector('.nav button.on'),s=b&&b.querySelector('.nvi svg');if(!s)return;var r=b.getBoundingClientRect(),dx=Math.round((pr.left+pr.width/2)-(r.left+r.width/2));if(Math.abs(dx)<3)return;s.style.setProperty('--dx',dx+'px');s.style.animation='none';void s.offsetWidth;s.style.animation=''}catch(e){}}
 function payBtn(x,i){
   if(i.paidNow)return '<span class="okp">'+(paid(x)>0?'✓ مدفوع هذا الشهر':'يبدأ '+MON[i.d.getMonth()])+'</span>';
   return '<button class="yb" onclick="event.stopPropagation();confirmPay(\''+x.id+'\')">تأكيد دفع '+MON[i.d.getMonth()]+'</button>';
@@ -636,7 +684,7 @@ function matrix(){
   var tot='<tr class="t"><td>الإجمالي</td>'+used.map(function(a){return '<td onclick="pick(\'\',\''+a.k+'\')">'+fm(mo(act.filter(function(x){return x.app===a.k})))+'</td>'}).join('')+(other.length?'<td>'+fm(mo(other))+'</td>':'')+'<td>'+fm(mo(act))+'</td></tr>';
   return '<div class="card" style="margin-top:0;overflow-x:auto;padding:6px 4px"><table class="mx" style="min-width:'+(70+(used.length+(other.length?1:0)+1)*58)+'px">'+head+rows+tot+'</table></div><p style="color:var(--mut);font-size:13px;text-align:center">المبلغ اللي كل شخص بيدفعه كل شهر دلوقتي. اضغط على أي رقم لعرض أقساطه</p>';
 }
-function pick(p,a){S.fp=p;S.fa=a;S.tab='list';save();render();window.scrollTo(0,0)}
+function pick(p,a){var pv=document.querySelector('.nav button.on'),pr=pv?pv.getBoundingClientRect():null;S.fp=p;S.fa=a;S.tab='list';save();render();window.scrollTo(0,0);navFly(pr)}
 function openSh(h){$('sh').innerHTML=h;$('ov').classList.add('on')}
 function goFlt(){var e=document.querySelector('.flt');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('flash');setTimeout(function(){e.classList.remove('flash')},1200)}}
 function showDues(){
