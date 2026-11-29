@@ -387,16 +387,22 @@ html.hasbg.dk .mx tr.t td{color:#fff!important}
 html.hasbg.dk .card,html.hasbg.dk .box,html.hasbg.dk .set,html.hasbg.dk .tl,html.hasbg.dk .stat,html.hasbg.dk .t4 div,html.hasbg.dk .hd h1,html.hasbg.dk .hd p,html.hasbg.dk .sub,html.hasbg.dk .nav,html.hasbg.dk .warn,html.hasbg.dk .sh,html.hasbg.dk .lgs button{text-shadow:0 1px 3px rgba(0,0,0,var(--ha)),0 0 14px rgba(0,0,0,calc(var(--ha)*.8))!important}
 html.hasbg.lt .card,html.hasbg.lt .box,html.hasbg.lt .set,html.hasbg.lt .tl,html.hasbg.lt .stat,html.hasbg.lt .t4 div,html.hasbg.lt .hd h1,html.hasbg.lt .hd p,html.hasbg.lt .sub,html.hasbg.lt .nav,html.hasbg.lt .warn,html.hasbg.lt .sh,html.hasbg.lt .lgs button{text-shadow:0 0 3px rgba(255,255,255,var(--ha)),0 0 12px rgba(255,255,255,var(--ha))!important}
 html.hasbg .t4 .a,html.hasbg .addb{text-shadow:none!important}
-@keyframes pmUp{from{opacity:0;transform:translateY(24px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes pmWord{from{opacity:0;transform:translateY(.7em);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes pmUp{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pmWord{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes pmDrift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.5%,1%)}}
 @keyframes pmGlow{0%,100%{box-shadow:0 10px 26px rgba(249,115,22,.30)}50%{box-shadow:0 14px 40px rgba(249,115,22,.6)}}
-.pm{animation:pmUp .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*60ms + 120ms)}
-.hd h1 .w{display:inline-block;animation:pmWord .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*90ms + 60ms)}
-body::before{animation:pmDrift 24s ease-in-out infinite alternate;will-change:transform}
-.addb{animation:pmGlow 3.2s ease-in-out infinite}
-.addb.pm{animation:pmUp .65s cubic-bezier(.2,.8,.2,1) backwards,pmGlow 3.2s ease-in-out .9s infinite;animation-delay:calc(var(--i,0)*60ms + 120ms),0s}
+.pm{animation:pmUp .2s ease-out backwards;animation-delay:calc(min(var(--i,0),10)*15ms)}
+.hd h1 .w{display:inline-block;animation:pmWord .2s ease-out backwards;animation-delay:calc(var(--i,0)*25ms)}
+body::before{animation:none}
+.addb{animation:none}
+.addb.pm{animation:pmUp .2s ease-out backwards}
 @media (prefers-reduced-motion:reduce){.pm,.hd h1 .w,body::before,.addb{animation:none!important}}
+.mx{table-layout:auto!important;width:100%}
+.mx th,.mx td{white-space:nowrap;padding-left:3px!important;padding-right:3px!important}
+.mx th:first-child,.mx td:first-child{width:auto!important;padding-right:6px!important;font-size:12px}
+.mx td.c,.mx tr.t td{font-size:11.5px;letter-spacing:-.2px}
+.mx th:last-child,.mx td:last-child{width:auto!important}
+.mx td:last-child.c b,.mx tr.t td:last-child{font-size:12px!important}
 </style>
 </head>
 <body>
@@ -559,7 +565,7 @@ function matrix(){
   head='<tr><th></th>'+used.map(function(a){return '<th><img src="'+LOGO[a.k]+'" alt="'+a.n+'"></th>'}).join('')+(other.length?'<th>أخرى</th>':'')+'<th>شهرياً</th></tr>';
   var rows=S.people.map(function(p){var pl=act.filter(function(x){return x.pid===p.id});return '<tr><td>'+esc(p.name)+'</td>'+used.map(function(a){var v=mo(pl.filter(function(x){return x.app===a.k}));return '<td class="c" onclick="pick(\''+p.id+'\',\''+a.k+'\')">'+(v?fm(v):'-')+'</td>'}).join('')+(other.length?'<td class="c">'+(function(v){return v?fm(v):'-'})(mo(pl.filter(function(x){return !vis(x.app)})))+'</td>':'')+'<td class="c" onclick="pick(\''+p.id+'\',\'\')"><b>'+fm(mo(pl))+'</b></td></tr>'}).join('');
   var tot='<tr class="t"><td>الإجمالي</td>'+used.map(function(a){return '<td onclick="pick(\'\',\''+a.k+'\')">'+fm(mo(act.filter(function(x){return x.app===a.k})))+'</td>'}).join('')+(other.length?'<td>'+fm(mo(other))+'</td>':'')+'<td>'+fm(mo(act))+'</td></tr>';
-  return '<div class="card" style="margin-top:0;overflow-x:auto;padding:6px 4px"><table class="mx">'+head+rows+tot+'</table></div><p style="color:var(--mut);font-size:13px;text-align:center">المبلغ اللي كل شخص بيدفعه كل شهر دلوقتي. اضغط على أي رقم لعرض أقساطه</p>';
+  return '<div class="card" style="margin-top:0;overflow-x:auto;padding:6px 4px"><table class="mx" style="min-width:'+(70+(used.length+(other.length?1:0)+1)*58)+'px">'+head+rows+tot+'</table></div><p style="color:var(--mut);font-size:13px;text-align:center">المبلغ اللي كل شخص بيدفعه كل شهر دلوقتي. اضغط على أي رقم لعرض أقساطه</p>';
 }
 function pick(p,a){S.fp=p;S.fa=a;S.tab='list';save();render();window.scrollTo(0,0)}
 function openSh(h){$('sh').innerHTML=h;$('ov').classList.add('on')}
