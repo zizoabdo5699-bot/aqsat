@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تحصيل أقساط</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="theme-color" content="#0a0b10">
@@ -408,6 +408,69 @@ body::before{animation:none}
 button:active,.card:active,.set:active,.tl:active,.inst:active{transform:scale(.98)}
 button,.card,.set,.tl,.inst{transition:transform .12s ease}
 @media(hover:hover){.card:hover,.tl:hover{transform:translateY(-2px)}}
+/* ===== v21 ledger / receipt: ticket cards, mono numerals, ruled paper ===== */
+:root{--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--rule:rgba(0,0,0,.07);--mg:rgba(249,115,22,.35)}
+html.hasbg.dk{--rule:rgba(255,255,255,.07)}
+/* ruled paper + red margin line (only decoration, sits behind content) */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}
+html:not(.hasbg) body::after{background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px),linear-gradient(90deg,transparent calc(100% - 22px),var(--mg) calc(100% - 22px) calc(100% - 21px),transparent calc(100% - 21px))}
+/* numerals */
+.amt b,.stat b,.t4 b,.mx td,.mx th,.bh b,.sumbox,input.big,.hd p b{font-family:var(--mono)!important;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.amt b{font-size:21px!important;font-weight:700}
+.stat b,.t4 b{font-weight:700!important}
+/* header: ledger double rule */
+.hd:not(.big){padding-bottom:12px;border-bottom:4px double var(--bd);margin-bottom:18px}
+.hd h1{letter-spacing:0}
+.hd:not(.big) p{font-family:var(--mono);font-size:12px;letter-spacing:.3px}
+.hd.big h1 b{background:linear-gradient(transparent 62%,rgba(249,115,22,.35) 62%);padding:0 2px}
+/* ticket cards: side notches */
+.sub{counter-reset:rc}
+.card,.set,.box{--n:9px}
+.card[onclick]{-webkit-mask:radial-gradient(circle var(--n) at 0 var(--nt,58%),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% var(--nt,58%),#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle var(--n) at 0 var(--nt,58%),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% var(--nt,58%),#0000 97%,#000) right/51% 100% no-repeat;padding-top:26px!important;border-radius:20px!important}
+.card{border-radius:20px!important}
+.card[onclick]::before{counter-increment:rc;content:"Nº " counter(rc,decimal-leading-zero);position:absolute;top:8px;left:18px;font:600 10px var(--mono);opacity:.5;letter-spacing:1px;direction:ltr}
+.card[onclick]::after{content:"";position:absolute;left:14px;right:14px;top:var(--nt,58%);border-top:2px dashed var(--bd);pointer-events:none;opacity:.9}
+.card .mini{height:12px;background:none!important;border-radius:0;overflow:visible;-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,#0000 5px 8px);mask:repeating-linear-gradient(90deg,#000 0 5px,#0000 5px 8px);position:relative}
+.card .mini::before{content:"";position:absolute;inset:0;background:var(--rule);background:rgba(120,120,120,.28)}
+.card .mini i{position:relative;background:var(--yl)!important;border-radius:0!important}
+.card.g .mini i{background:var(--ok)!important}
+/* rubber stamp */
+.stamp{border:2px solid currentColor!important;border-radius:6px!important;letter-spacing:1px;transform:rotate(-7deg);background:transparent!important;box-shadow:inset 0 0 0 2px transparent,0 0 0 1px currentColor!important;opacity:.92;font-weight:800;padding:1px 9px!important}
+/* dashed receipt rules */
+html body .inst,html body .bh,html body .it{border-bottom:1.5px dashed var(--bd)!important}
+html body .inst:last-child,html body .it:last-child{border-bottom:0!important}
+.bh{font-family:var(--mono);font-size:13px!important;letter-spacing:.8px;text-transform:uppercase}
+.bh{font-family:"Cairo",var(--mono)}
+/* stats as slips */
+.stat,.t4 div{border-radius:6px 6px 18px 18px!important;border-top:3px solid var(--tx)!important}
+.t4 .a{border-top-color:#111!important}
+.stat small,.t4 small{text-transform:none;letter-spacing:.2px}
+/* report table = ledger */
+.mx td{border-top:1px dashed var(--bd)!important}
+.mx th{font-family:var(--mono)}
+.mx tr.t td{border-top:3px double #111!important}
+/* settings rows */
+.set{border-radius:8px 8px 22px 22px!important}
+.set .si{border-radius:10px!important}
+/* nav: index tabs */
+.nav{border-radius:14px!important}
+.nav button{border-radius:10px!important}
+/* buttons: square-ish stamps */
+.addb{border-radius:12px!important;border-bottom-width:3px!important}
+.yb{border-radius:8px!important;font-family:var(--mono);letter-spacing:.2px}
+.act button{border-radius:10px!important}
+/* sheets: torn receipt top */
+.sh{border-radius:14px 14px 0 0!important;border-top:4px double var(--bd)!important;padding-top:20px!important}
+html:not(.hasbg) .sh{background:rgba(255,255,255,calc(.72 + .25*var(--k)))!important}
+.sh h3{font-size:20px}
+.sh .inst .m small{font-size:12.5px}
+.box{border-radius:8px 8px 22px 22px!important}
+.cfb{border-radius:10px!important}
+.lg{border-radius:10px!important}
+.tl{border-radius:8px 8px 22px 22px!important}
+.tl svg{border-radius:10px!important}
+
+.mx td,.mx th{font-size:12px!important}.mx td{padding-left:2px!important;padding-right:2px!important}
 </style>
 </head>
 <body>
