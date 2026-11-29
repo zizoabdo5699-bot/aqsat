@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تحصيل أقساط</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<meta name="theme-color" content="#050b1f">
+<meta name="theme-color" content="#0a0b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الأقساط">
@@ -171,7 +171,76 @@ input.big{font-size:26px;font-weight:800;text-align:center;padding:14px}
 .addb svg{width:26px;height:26px;background:#1a1300;color:var(--yl);border-radius:50%;padding:4px}
 .addb:active{box-shadow:0 1px 0 #8a5d00}
 .tiles.t3{grid-template-columns:repeat(3,1fr);gap:10px}.tiles.t3 .tl{padding:14px 4px 12px;font-size:13px}
-#bkpill{position:fixed;left:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--yl);color:#10286b;border:0;border-radius:24px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0005}</style>
+#bkpill{position:fixed;left:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--yl);color:#10286b;border:0;border-radius:24px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0005}/* ===== v14 redesign: ink + yellow bento ===== */
+:root{--yl:#ffd23f;--bg:#0a0b10;--card:#14161f;--btn:#1d2030;--tx:#f5f3ec;--mut:#8d91a6;--ac:#8aa6ff;--ok:#4ade80;--bad:#ff6b6b;--bd:rgba(255,255,255,.08);--rb:rgba(255,107,107,.12);--gb:rgba(74,222,128,.12);--bb:rgba(138,166,255,.12)}
+html{background:#0a0b10}
+body{font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif!important;background:radial-gradient(80% 40% at 100% 0%,rgba(255,210,63,.09),transparent 70%),radial-gradient(70% 40% at 0% 100%,rgba(138,166,255,.08),transparent 70%),#0a0b10!important;letter-spacing:0}
+button,input,select,textarea{font-family:inherit}
+.hd h1{font-size:28px!important;font-weight:800;letter-spacing:-.3px}
+.hd p{color:var(--mut)}
+.hd.big h1{font-size:36px!important;line-height:1.15}
+.hd.big p{font-size:14px}
+.hd .l{filter:none!important}
+.ib{background:var(--card)!important;border:1px solid var(--bd)!important;box-shadow:none!important;color:var(--yl)!important;border-radius:16px!important}
+/* cards & surfaces */
+.card,.box,.set,.tl,.warn,.t4 div,.stat{box-shadow:none!important}
+.card{background:var(--card)!important;border:1px solid var(--bd)!important;border-radius:26px!important;padding:18px!important;position:relative}
+.card.g{border-color:rgba(74,222,128,.35)!important;background:linear-gradient(160deg,rgba(74,222,128,.10),var(--card) 60%)!important}
+.card.rd{border-color:rgba(255,107,107,.35)!important;background:linear-gradient(160deg,rgba(255,107,107,.10),var(--card) 60%)!important}
+.box{background:var(--card)!important;border:1px solid var(--bd)!important;border-radius:26px!important}
+.bh{border-bottom:1px solid var(--bd)!important;font-size:17px}
+.inst{border-bottom:1px solid var(--bd)!important}
+.lg{box-shadow:none!important;border-radius:14px!important}
+.set{background:var(--card)!important;border:1px solid var(--bd)!important;border-radius:22px!important}
+.warn{background:var(--rb)!important;border:1px solid rgba(255,107,107,.25)!important;border-radius:18px!important}
+/* primary buttons */
+.addb{background:var(--yl)!important;color:#141000!important;box-shadow:none!important;border-radius:24px!important;height:62px!important;font-size:19px!important;font-weight:800;justify-content:space-between!important;padding:0 8px 0 22px!important}
+.addb svg{width:46px!important;height:46px!important;padding:12px!important;background:#141000!important;color:var(--yl)!important;border-radius:50%!important}
+.yb{background:var(--yl)!important;color:#141000!important;box-shadow:none!important;border-radius:14px!important}
+.yb:active{transform:scale(.95)}
+/* tiles */
+.tiles.t3{gap:10px!important}
+.tl{background:var(--card)!important;border:1px solid var(--bd)!important;border-radius:22px!important;padding:16px 6px 14px!important;gap:10px!important;font-weight:700}
+.tl svg{width:44px!important;height:44px!important;padding:10px;background:rgba(255,210,63,.12);border-radius:14px;color:var(--yl)!important;filter:none!important}
+/* stats */
+.stat{border-radius:22px!important;border:1px solid var(--bd)!important;background:var(--card)!important}
+.stat.r{background:var(--rb)!important;border-color:rgba(255,107,107,.25)!important}
+.stat.g{background:var(--gb)!important;border-color:rgba(74,222,128,.25)!important}
+.stat.b{background:var(--bb)!important;border-color:rgba(138,166,255,.25)!important}
+.stat b{font-size:26px!important;font-weight:800}
+/* report tiles */
+.t4 div{border:1px solid var(--bd)!important;background:var(--card)!important;border-radius:24px!important}
+.t4 .a{background:var(--yl)!important;border-color:var(--yl)!important}
+.t4 .a small{color:#4a3d00!important}.t4 .a b{color:#141000!important;font-size:34px!important}
+.t4 .b{background:var(--bb)!important;border-color:rgba(138,166,255,.25)!important}.t4 .b b{color:var(--ac)!important}
+.t4 .c{background:var(--gb)!important;border-color:rgba(74,222,128,.25)!important}.t4 .c b{color:var(--ok)!important}
+.t4 .d{background:var(--rb)!important;border-color:rgba(255,107,107,.25)!important}.t4 .d b{color:var(--bad)!important}
+.mx td.c{color:var(--ac)!important}
+.mx tr.t td{background:var(--yl)!important;color:#141000!important}
+.mx tr.t td:first-child{border-radius:0 14px 14px 0}.mx tr.t td:last-child{border-radius:14px 0 0 14px}
+.mx th img{box-shadow:none}
+/* filters */
+.flt select,select{background:var(--card)!important;border:1px solid var(--bd)!important;border-radius:16px!important}
+.lgs button{background:var(--card)!important;border:1px solid var(--bd)!important;box-shadow:none!important;border-radius:18px!important}
+.lgs button.on{border-color:var(--yl)!important;box-shadow:0 0 0 2px rgba(255,210,63,.35)!important}
+.lgs button.all.on{background:var(--yl)!important;color:#141000!important}
+/* nav */
+.nav{background:rgba(24,26,38,.92)!important;border:1px solid var(--bd)!important;border-radius:30px!important;padding:6px!important;box-shadow:0 12px 40px rgba(0,0,0,.55)!important;gap:2px}
+.nav button{font-size:0!important;opacity:.6;flex:0 0 auto!important;padding:11px 14px!important;border-radius:24px!important;flex-direction:row!important;gap:0!important;transition:all .2s}
+.nav button svg{width:24px;height:24px}
+.nav button.on{opacity:1!important;background:var(--yl)!important;color:#141000!important;box-shadow:none!important;font-size:14px!important;font-weight:800;gap:8px!important;flex:1 1 auto!important;justify-content:center}
+.nav button.nvb{opacity:1!important;background:rgba(255,210,63,.14)!important;color:var(--yl)!important;font-size:0!important}
+.nav{justify-content:space-between}
+/* sheet */
+.sh{background:#14161f!important;border:1px solid var(--bd)!important;border-bottom:0!important;border-radius:30px 30px 0 0!important}
+.ov{background:rgba(0,0,0,.6)!important}
+input,select,textarea{background:#0d0f16!important;border:1px solid var(--bd)!important;border-radius:16px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,210,63,.5);border-color:transparent!important}
+.promo svg{filter:none!important}
+.promo h2 b{color:var(--yl)}
+.stamp{border-radius:999px!important}
+#bkpill{display:none!important}
+</style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -282,7 +351,7 @@ function render0(){
      '<div class="promo">'+art()+'<h2>إدارة أسهل .. <b>تحكم أفضل</b></h2></div></div>';
   }
   var nv=[['home','home','الرئيسية'],['list','list','السجل'],['sum','chart','التقارير'],['set','gear','الإعدادات']];
-  $('app').innerHTML=h+'<nav class="nav">'+nv.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')">'+ic(n[1])+n[2]+'</button>'}).join('')+'</nav>';
+  $('app').innerHTML=h+'<nav class="nav">'+nv.map(function(n){return '<button class="'+(S.tab===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')">'+ic(n[1])+n[2]+'</button>'}).join('')+(dirty&&S.inst&&S.inst.length?'<button class="nvb" onclick="if(navigator.share)bkShare();else showBackup()" aria-label="ابعت نسخة">'+ic('save')+'</button>':'')+'</nav>';
 }
 function go(t){S.tab=t;save();render();window.scrollTo(0,0)}
 function payBtn(x,i){
