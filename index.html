@@ -140,7 +140,8 @@ textarea{min-height:90px;resize:vertical;font-size:12px;direction:ltr;text-align
 .it:last-child{border:0}.it small{color:var(--mut);display:block}
 .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.chips span{font-size:12px;padding:6px 10px;border-radius:10px;background:var(--btn);color:var(--mut)}
+.chips span{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s;font-size:12px;padding:6px 10px;border-radius:10px;background:var(--btn);color:var(--mut)}
+.chips span:active{transform:scale(.92)}
 .chips span.done{background:var(--ok);color:#04230f;font-weight:700}
 .chips span.part{background:var(--gb);color:var(--ok)}
 .x.wa{color:#ffd75a;font-size:13px;font-weight:700;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;white-space:nowrap}
@@ -211,7 +212,9 @@ function remOf(x){var r=x.total-paid(x);return r<0.01?0:r}
 function dueAmt(x){var r=remOf(x);return r>0?Math.min(monAt(x,idxOf(x)),r):0}
 function monAt(x,i){if(!x.step||!x.step.from)return x.monthly;var si=mdiff(x.start,x.step.from);return i>=si?x.step.amount:x.monthly}
 function idxOf(x){var p=paid(x),i=0,c=x.open||0;while(i<x.months-1){var nx=c+monAt(x,i);if(p+0.01<nx)break;c=nx;i++}return i}
-function dueDate(x,i){var p=x.start.split('-'),m=(+p[1]-1)+i,y=+p[0]+Math.floor(m/12);m=((m%12)+12)%12;var dim=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(x.day||1,dim))}
+function dayCap(x){return x.app==='aman'?10:5}
+function effDay(x){return Math.min(x.day||1,dayCap(x))}
+function dueDate(x,i){var p=x.start.split('-'),m=(+p[1]-1)+i,y=+p[0]+Math.floor(m/12);m=((m%12)+12)%12;var dim=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(effDay(x),dim))}
 function dstr(d){return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
 function info(x){
   var i=idxOf(x),d=dueDate(x,i),n=Math.round((d-sod())/864e5),n0=new Date();
@@ -338,7 +341,7 @@ function monthSel(id,val,onch,blank){
 function instForm(id,prePid){
   if(!S.people.length){toast('أضف شخص الأول');showPeople();return}
   var x=id?S.inst.filter(function(i){return i.id===id})[0]:null,last=S.last||{};
-  var td=new Date(),dDay=last.day||td.getDate(),st=nowYM();
+  var td=new Date(),dDay=5,st=nowYM();
   if(!x&&dDay<td.getDate())st=ymAdd(st,1);
   var v=x||{pid:prePid||S.fp||last.pid||S.people[0].id,app:(vis(S.fa)&&S.fa)||(vis(last.app)&&last.app)||'aman',title:'',total:'',months:12,monthly:'',start:st,day:dDay,open:0,note:''};
   var la=x?ymAdd(v.start,v.months-1):ymAdd(v.start,11);
@@ -355,7 +358,7 @@ function instForm(id,prePid){
    '</div></div>'+
    '<div class="more" id="more"><button onclick="toggleMore()">تفاصيل إضافية (اختياري)</button><div class="adv">'+
     '<label>البيان (المنتج)</label><input id="it" value="'+esc(v.title)+'" placeholder="مثال: موبايل، ثلاجة">'+
-    '<div class="g2"><div><label>أول شهر</label>'+monthSel('is',v.start,'calc()')+'</div><div><label>يوم الاستحقاق</label><input id="id" dir="ltr" type="number" inputmode="numeric" min="1" max="31" value="'+(v.day||1)+'" oninput="calc()"></div></div>'+
+    '<div class="g2"><div><label>أول شهر</label>'+monthSel('is',v.start,'calc()')+'</div><div><label>يوم الاستحقاق (حد أقصى 5، أمان 10)</label><input id="id" dir="ltr" type="number" inputmode="numeric" min="1" max="31" value="'+(v.day||1)+'" oninput="calc()"></div></div>'+
     '<div class="g2"><div><label>الإجمالي</label><input id="itt" dir="ltr" type="number" inputmode="decimal" step="any" value="'+v.total+'" oninput="tdirty=true;calc()"></div><div><label>مدفوع قبل كده</label><input id="io" dir="ltr" type="number" inputmode="decimal" step="any" value="'+(v.open||'')+'" placeholder="0"></div></div>'+
     '<label>ملاحظة</label><input id="in" value="'+esc(v.note)+'">'+
    '</div></div>'+
@@ -407,7 +410,7 @@ function addPay(id){
 function delPay(id,pid){if(!confirm('حذف الدفعة؟'))return;var x=S.inst.filter(function(i){return i.id===id})[0];x.pays=x.pays.filter(function(p){return p.id!==pid});if(remOf(x)>0)x.keep=false;save().then(function(){detail(id);render()})}
 function detail(id){
   var x=S.inst.filter(function(i){return i.id===id})[0],pd=paid(x),ch='';
-  for(var i=0;i<x.months;i++){var cls=pd>=(i===x.months-1?x.total:x.monthly*(i+1))-0.01?'done':(pd>x.monthly*i+0.01?'part':'');ch+='<span class="'+cls+'">'+ymL(x.start,i)+'</span>'}
+  var cum=x.open||0;for(var i=0;i<x.months;i++){var c0=cum;cum=i===x.months-1?x.total:cum+monAt(x,i);var cls=pd>=cum-0.01?'done':(pd>c0+0.01?'part':'');ch+='<span class="'+cls+'" role="button" onclick="chipTap(\''+x.id+'\','+i+')">'+ymL(x.start,i)+'</span>'}
   var r=remOf(x),inf=r>0?info(x):null;
   openSh('<div class="top">'+lg(x.app)+'<div class="m"><h3 style="margin:0">'+esc(x.title||'قسط')+'</h3><small style="color:var(--mut)">'+appO(x.app).n+' · '+esc(pname(x.pid))+'</small></div></div>'+
    '<div class="row"><span>القسط الشهري</span><b style="font-size:18px;color:var(--ac)">'+(x.step?fm(x.monthly)+' ← '+fm(x.step.amount):fm(x.monthly))+' ج</b></div><div class="row"><span>المدفوع</span><b class="ok">'+f(Math.min(pd,x.total))+'</b></div><div class="row"><span>المتبقي</span><b class="bad">'+f(r)+'</b></div>'+
@@ -419,6 +422,19 @@ function detail(id){
    (x.pays.length?x.pays.slice().reverse().map(function(p){return '<div class="it"><div>'+dt(p.d)+'<small>'+esc(p.n)+'</small></div><div><b class="ok">'+f(p.a)+'</b><button class="x" onclick="delPay(\''+x.id+'\',\''+p.id+'\')">×</button></div></div>'}).join(''):(x.open?'':'<p style="color:var(--mut)">لا توجد دفعات</p>'))+
    '<div class="act"><button onclick="instForm(\''+x.id+'\')">تعديل</button><button onclick="closeSh()">إغلاق</button>'+(r>0?'<button onclick="payForm(\''+x.id+'\')">دفعة أخرى</button>':'<button class="d" onclick="delInst(\''+x.id+'\')">حذف القسط</button>')+'</div>'+
    (r>0&&!inf.paidNow?'<div class="act"><button class="y" onclick="confirmPay(\''+x.id+'\')">تأكيد دفع '+MON[inf.d.getMonth()]+'</button></div>':''));
+}
+function cumTo(x,i){var c=x.open||0;for(var k=0;k<=i;k++)c+=monAt(x,k);return k>=x.months&&i===x.months-1?x.total:c}
+function chipTap(id,i){
+  var x=S.inst.filter(function(z){return z.id===id})[0],lbl=ymL(x.start,i),need=Math.round((cumTo(x,i)-paid(x))*100)/100;
+  if(need>0.01){
+    if(!confirm('تسجيل دفع '+lbl+' بمبلغ '+fm(need)+' ج؟'))return;
+    x.pays.push({id:uid(),a:need,d:today(),n:'قسط '+lbl});x.keep=false;
+    save().then(function(){detail(id);render();toast('تم تسجيل '+lbl);if(remOf(x)===0)checkDone()});
+  }else{
+    var p=x.pays.filter(function(q){return q.n==='قسط '+lbl})[0];
+    if(p&&confirm('إلغاء دفعة '+lbl+' ('+fm(p.a)+' ج)؟')){x.pays=x.pays.filter(function(q){return q!==p});x.keep=false;save().then(function(){detail(id);render();toast('تم الإلغاء')})}
+    else if(!p)toast(lbl+' مدفوع');
+  }
 }
 /* finished installments */
 function checkDone(){
