@@ -201,12 +201,18 @@ function pname(id){return (person(id)||{name:'؟'}).name}
 /* storage */
 function openDB(){return new Promise(function(res,rej){var r=indexedDB.open('aqsat',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
 function idb(mode,fn){return new Promise(function(res,rej){if(!db){res(null);return}var t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=function(){res(q&&q.result)};t.onerror=t.onabort=function(){rej(t.error)}})}
-function save(){return idb('readwrite',function(s){return s.put(JSON.parse(JSON.stringify(S)),'state')}).catch(function(){toast('تعذر الحفظ على الجهاز')})}
+function mirror(){try{if(S&&S.inst&&S.inst.length){var j=JSON.stringify(S);localStorage.setItem('aqsat_mirror',j);localStorage.setItem('aqsat_seen','1');if(db){var k='snap_'+(Math.floor(Date.now()/864e5)%3);db.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(j),k)}}else{localStorage.removeItem('aqsat_mirror');localStorage.removeItem('aqsat_seen');if(db)[0,1,2].forEach(function(i){db.transaction('kv','readwrite').objectStore('kv').delete('snap_'+i)})}}catch(e){}}
+function save(){mirror();return idb('readwrite',function(s){return s.put(JSON.parse(JSON.stringify(S)),'state')}).catch(function(){toast('تعذر الحفظ على الجهاز')})}
+function bestSnap(){return new Promise(function(res){var best=null;try{var m=localStorage.getItem('aqsat_mirror');if(m){var o=JSON.parse(m);if(o&&o.inst&&o.inst.length)best=o}}catch(e){}
+  if(!db||best){res(best);return}
+  var n=0;[0,1,2].forEach(function(i){var q=db.transaction('kv','readonly').objectStore('kv').get('snap_'+i);q.onsuccess=function(){var o=q.result;if(o&&o.inst&&o.inst.length&&(!best||o.inst.length>best.inst.length))best=o;if(++n===3)res(best)};q.onerror=function(){if(++n===3)res(best)}})})}
 function fresh(){return {people:[{id:'p1',name:'عبد العزيز'},{id:'p2',name:'رضوي'},{id:'p3',name:'هاجر'}],inst:[],fp:'',fa:'',tab:'home',metric:'rem',lastBackup:null,last:null}}
 function init(){
   openDB().then(function(d){db=d;return idb('readonly',function(s){return s.get('state')})})
   .catch(function(){db=null;toast('المتصفح مش بيدعم التخزين الدائم');return null})
-  .then(function(st){if(st){S=st;if(['home','list','sum','set'].indexOf(S.tab)<0)S.tab='home';return}S=fresh();return save()})
+  .then(function(st){if(st&&!(st.inst&&st.inst.length===0&&localStorage.getItem('aqsat_seen'))){S=st;if(['home','list','sum','set'].indexOf(S.tab)<0)S.tab='home';return}
+    return bestSnap().then(function(b){if(b){S=b;if(['home','list','sum','set'].indexOf(S.tab)<0)S.tab='home';setTimeout(function(){toast('تم استرجاع بياناتك من النسخة التلقائية')},600);return save()}
+      S=st||fresh();if(!st)return save()})})
   .then(function(){if(navigator.storage&&navigator.storage.persist){return navigator.storage.persist().then(function(p){persisted=p}).catch(function(){})}})
   .then(function(){render();checkDone()});
 }
@@ -244,7 +250,7 @@ function statBoxes(s){return '<div class="stats"><div class="stat r"><b>'+s.late
 function setI(oc,icn,cl,t,sb){return '<button class="set" onclick="'+oc+'"><span class="si '+cl+'">'+ic(icn)+'</span><span class="tx">'+t+'<small>'+sb+'</small></span>'+ic('chev')+'</button>'}
 function render(){
   var days=S.lastBackup?Math.floor((Date.now()-new Date(S.lastBackup))/864e5):null;
-  var warn=(days===null||days>7)?'<div class="warn" onclick="showBackup()">'+'<span>'+(days===null?'لسه ما عملتش نسخة احتياطية':'آخر نسخة احتياطية من '+days+' يوم')+'</span><b>احفظ الآن</b></div>':'';
+  var warn=(days===null||days>=1)?'<div class="warn" onclick="showBackup()">'+'<span>'+(days===null?'لسه ما عملتش نسخة احتياطية':'آخر نسخة احتياطية من '+days+' يوم')+'</span><b>احفظ الآن</b></div>':'';
   if(S.fa&&!vis(S.fa))S.fa='';
   var l=flt(),s=stats(l),h='';
   if(S.tab==='home'){
