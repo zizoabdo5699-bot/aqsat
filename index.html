@@ -143,6 +143,7 @@ textarea{min-height:90px;resize:vertical;font-size:12px;direction:ltr;text-align
 .chips span{font-size:12px;padding:6px 10px;border-radius:10px;background:var(--btn);color:var(--mut)}
 .chips span.done{background:var(--ok);color:#04230f;font-weight:700}
 .chips span.part{background:var(--gb);color:var(--ok)}
+.x.wa{color:#ffd75a;font-size:13px;font-weight:700;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;white-space:nowrap}
 .x{border:0;background:transparent;color:var(--bad);font-size:22px;padding:4px 10px}
 .toast{position:fixed;bottom:calc(160px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0b1d55;border:1px solid var(--bd);color:#fff;padding:11px 18px;border-radius:20px;display:none;z-index:9;max-width:90%;text-align:center;box-shadow:0 6px 20px #000a}
 .done-t{text-align:center}.done-t .lg{width:72px;height:72px;margin:6px auto}
@@ -431,8 +432,25 @@ function finishDel(id){S.inst=S.inst.filter(function(i){return i.id!==id});save(
 function finishKeep(id){var x=S.inst.filter(function(i){return i.id===id})[0];x.keep=true;save().then(function(){closeSh();render();checkDone()})}
 /* people */
 function showPeople(){
-  openSh('<h3>الأشخاص</h3>'+(S.people.map(function(p){var n=S.inst.filter(function(x){return x.pid===p.id}).length;return '<div class="it"><div onclick="renP(\''+p.id+'\')">'+esc(p.name)+' ✎<small>'+n+' قسط</small></div><button class="x" onclick="delP(\''+p.id+'\')">×</button></div>'}).join('')||'<p>لا يوجد</p>')+
+  openSh('<h3>الأشخاص</h3>'+(S.people.map(function(p){var n=S.inst.filter(function(x){return x.pid===p.id}).length;return '<div class="it"><div onclick="renP(\''+p.id+'\')">'+esc(p.name)+' ✎<small>'+n+' قسط'+'</small>'+(p.wa?'<small dir="ltr" style="text-align:right">+'+esc(p.wa)+'</small>':'<small>مفيش رقم واتساب</small>')+'</div><button class="x wa" onclick="editWa(\''+p.id+'\')">'+(p.wa?'رقم ✎':'+ رقم')+'</button><button class="x wa" style="color:#25d366" onclick="sendWa(\''+p.id+'\')">واتساب</button><button class="x" onclick="delP(\''+p.id+'\')">×</button></div>'}).join('')||'<p>لا يوجد</p>')+
    '<div class="act"><button onclick="closeSh()">إغلاق</button><button class="p" onclick="addP()">+ شخص</button></div>');
+}
+function normWa(v){var d=String(v||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d.charAt(0)==='0')d='20'+d.slice(1);else if(d.length===10&&d.charAt(0)==='1')d='20'+d;return d}
+function editWa(id,then){var p=person(id),v=prompt('رقم واتساب '+p.name+' (مثال 01012345678 أو بكود الدولة). سيبه فاضي للحذف',p.wa||'');if(v===null)return;var n=normWa(v);if(v.trim()&&(n.length<10||n.length>15)){toast('الرقم غير صحيح');return}p.wa=n;save().then(function(){showPeople();render();if(then&&n)then(id)})}
+function reportTxt(p){
+  var l=S.inst.filter(function(x){return x.pid===p.id&&remOf(x)>0});
+  var t='السلام عليكم '+p.name+'،\nتقرير الأقساط الشهرية:\n';
+  var tot=0;
+  l.forEach(function(x){var m=dueAmt(x);tot+=m;var i=info(x);t+='\n• '+appO(x.app).n+(x.title?' - '+x.title:'')+'\n  القسط الشهري: '+fm(m)+' ج\n  ميعاد القسط: '+dstr(i.d)+'\n'});
+  if(!l.length)return t+'\nمفيش أقساط عليك حالياً. شكراً.';
+  return t+'\nإجمالي المطلوب شهرياً: '+fm(tot)+' ج\nشكراً.';
+}
+function sendWa(id){
+  var p=person(id);if(!p)return;
+  if(!p.wa){editWa(id,sendWa);return}
+  var t=reportTxt(p);
+  if(!confirm('فتح واتساب لإرسال التقرير إلى '+p.name+'؟\n\n'+t))return;
+  window.open('https://wa.me/'+p.wa+'?text='+encodeURIComponent(t),'_blank');
 }
 function addP(){var n=prompt('اسم الشخص');if(n&&n.trim()){S.people.push({id:uid(),name:n.trim()});save().then(function(){showPeople();render()})}}
 function renP(id){var p=person(id),n=prompt('الاسم',p.name);if(n&&n.trim()){p.name=n.trim();save().then(function(){showPeople();render()})}}
