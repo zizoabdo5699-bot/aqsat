@@ -403,6 +403,11 @@ body::before{animation:none}
 .mx td.c,.mx tr.t td{font-size:11.5px;letter-spacing:-.2px}
 .mx th:last-child,.mx td:last-child{width:auto!important}
 .mx td:last-child.c b,.mx tr.t td:last-child{font-size:12px!important}
+.flt.flash{outline:2px solid #f97316;outline-offset:4px;border-radius:16px;transition:outline .2s}
+.ib[role=button]:active{transform:scale(.94)}
+button:active,.card:active,.set:active,.tl:active,.inst:active{transform:scale(.98)}
+button,.card,.set,.tl,.inst{transition:transform .12s ease}
+@media(hover:hover){.card:hover,.tl:hover{transform:translateY(-2px)}}
 </style>
 </head>
 <body>
@@ -494,7 +499,8 @@ function flt(){return S.inst.filter(function(x){return (!S.fp||x.pid===S.fp)&&(!
 /* render */
 function hd(big,title,subt,left){
   if(big)return '<div class="hd big"><div><h1><b>تحصيل</b> أقساط</h1><p>بكل سهولة .. وفي أي وقت</p></div>'+art()+'</div>';
-  return '<div class="hd"><span class="ib">'+ic('cal')+'</span><div style="flex:1;text-align:center"><h1>'+title+'</h1>'+(subt?'<p>'+subt+'</p>':'')+'</div><span class="ib">'+ic(left||'gear')+'</span></div>';
+  var lb=left==='filter'?'<span class="ib" role="button" aria-label="فلتر" onclick="goFlt()" style="cursor:pointer">'+ic('filter')+'</span>':'<span class="ib" style="visibility:hidden"></span>';
+  return '<div class="hd"><span class="ib" role="button" aria-label="الاستحقاقات" onclick="showDues()" style="cursor:pointer">'+ic('cal')+'</span><div style="flex:1;text-align:center"><h1>'+title+'</h1>'+(subt?'<p>'+subt+'</p>':'')+'</div>'+lb+'</div>';
 }
 function art(){return '<svg class="l" viewBox="0 0 120 110"><rect x="34" y="8" width="46" height="84" rx="10" fill="#fff"/><rect x="41" y="20" width="32" height="5" rx="2" fill="#c9d3ee"/><rect x="41" y="30" width="22" height="5" rx="2" fill="#c9d3ee"/><circle cx="57" cy="62" r="16" fill="#22b35e"/><path d="M49 62l6 6 11-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="76" y="34" width="36" height="36" rx="7" fill="#2f6fe4"/><rect x="76" y="34" width="36" height="10" rx="5" fill="#f4b52a"/><circle cx="102" cy="82" r="14" fill="#fff" stroke="#2f6fe4" stroke-width="4"/><path d="M102 74v8l5 3" stroke="#2f6fe4" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'}
 function fbar(){
@@ -569,6 +575,12 @@ function matrix(){
 }
 function pick(p,a){S.fp=p;S.fa=a;S.tab='list';save();render();window.scrollTo(0,0)}
 function openSh(h){$('sh').innerHTML=h;$('ov').classList.add('on')}
+function goFlt(){var e=document.querySelector('.flt');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('flash');setTimeout(function(){e.classList.remove('flash')},1200)}}
+function showDues(){
+  var a=S.inst.filter(function(x){return remOf(x)>0}).sort(function(x,y){return info(x).d-info(y).d});
+  var late=a.filter(function(x){return info(x).late}),tot=0;a.forEach(function(x){tot+=dueAmt(x)});
+  openSh('<h3 style="margin:0 0 4px">الاستحقاقات القادمة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:10px">'+a.length+' قسط · متأخر '+late.length+' · إجمالي شهري '+f(tot)+' ج</div>'+(a.length?'<div class="box" style="margin-top:0">'+a.map(row).join('')+'</div>':'<div class="empty">لا توجد أقساط مستحقة</div>'));
+}
 function closeSh(){$('ov').classList.remove('on')}
 $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeSh()});
 /* installment form */
