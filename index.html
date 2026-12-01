@@ -589,6 +589,7 @@ function init(){
 /* calc */
 function paid(x){return (x.open||0)+x.pays.reduce(function(a,p){return a+p.a},0)}
 function remOf(x){var r=x.total-paid(x);return r<0.01?0:r}
+function isPd(x){return remOf(x)>0&&info(x).paidNow&&paid(x)>0}
 function dueAmt(x){var r=remOf(x);return r>0?Math.min(monAt(x,idxOf(x)),r):0}
 function mkey(x,i){var p=x.start.split('-'),m=(+p[1]-1)+i,y=+p[0]+Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+(m+1)}
 function monAt(x,i){if(x.ov&&x.ov[mkey(x,i)]>0)return x.ov[mkey(x,i)];if(!x.step||!x.step.from)return x.monthly;var si=mdiff(x.start,x.step.from);return i>=si?x.step.amount:x.monthly}
@@ -604,7 +605,7 @@ function info(x){
 }
 function dtxt(n){return n<0?'متأخر '+(-n)+' يوم':n===0?'النهاردة':'متبقي '+n+' يوم'}
 function dcls(n){return n<0?'late':n<=3?'soon':''}
-function stats(l){var s={total:0,paid:0,rem:0,mon:0,late:0,done:0};l.forEach(function(x){s.total+=x.total;s.paid+=Math.min(paid(x),x.total);s.rem+=remOf(x);s.mon+=dueAmt(x);if(remOf(x)===0)s.done++;else if(info(x).late)s.late++});return s}
+function stats(l){var s={total:0,paid:0,rem:0,mon:0,pd:0,un:0,late:0,done:0};l.forEach(function(x){s.total+=x.total;s.paid+=Math.min(paid(x),x.total);s.rem+=remOf(x);s.mon+=dueAmt(x);if(isPd(x))s.pd+=dueAmt(x);else s.un+=dueAmt(x);if(remOf(x)===0)s.done++;else if(info(x).late)s.late++});return s}
 function flt(){return S.inst.filter(function(x){return (!S.fp||x.pid===S.fp)&&(!S.fa||x.app===S.fa)})}
 /* render */
 function hd(big,title,subt,left){
@@ -617,7 +618,7 @@ function fbar(){
   var po='<option value="">كل الأشخاص</option>'+S.people.map(function(p){return '<option value="'+p.id+'"'+(S.fp===p.id?' selected':'')+'>'+esc(p.name)+'</option>'}).join('');
   return '<div class="flt"><select onchange="S.fp=this.value;save();render()">'+po+'</select><div class="lgs"><button class="all '+(S.fa?'':'on')+'" onclick="S.fa=\'\';save();render()">الكل</button>'+APPV.map(function(a){return '<button class="'+(S.fa===a.k?'on':'')+'" onclick="S.fa=\''+a.k+'\';save();render()" aria-label="'+a.n+'"><img src="'+LOGO[a.k]+'" alt="'+a.n+'"></button>'}).join('')+'</div></div>';
 }
-function statBoxes(s){return '<div class="stats"><div class="stat r"><b>'+s.late+'</b><small>أقساط متأخرة</small></div><div class="stat g"><b>'+s.done+'</b><small>أقساط خالصة</small></div><div class="stat b"><b>'+fm(s.mon)+'</b><small>المطلوب شهرياً</small></div></div>'}
+function statBoxes(s){return '<div class="stats"><div class="stat r"><b>'+s.late+'</b><small>أقساط متأخرة</small></div><div class="stat g"><b>'+s.done+'</b><small>أقساط خالصة</small></div><div class="stat b"><b>'+fm(s.un)+'</b><small>المطلوب هذا الشهر'+(s.pd?' (مدفوع '+fm(s.pd)+')':'')+'</small></div></div>'}
 function setI(oc,icn,cl,t,sb){return '<button class="set" onclick="'+oc+'"><span class="si '+cl+'">'+ic(icn)+'</span><span class="tx">'+t+'<small>'+sb+'</small></span>'+ic('chev')+'</button>'}
 var _mt=null,_pmT=null;
 function motion(){try{var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||_mt===S.tab){_mt=S.tab;return}_mt=S.tab;
@@ -640,7 +641,7 @@ function render0(){
      fbar()+statBoxes(s)+
      '<div class="box"><div class="bh">أقرب استحقاق<span onclick="go(\'list\')">عرض الكل ‹</span></div>'+(act.length?act.map(row).join(''):'<div class="empty">لا توجد أقساط مستحقة</div>')+'</div></div>';
   }else if(S.tab==='list'){
-    h=hd(false,'سجل الأقساط','شهرياً '+fm(s.mon)+' ج','filter')+'<div class="sub">'+warn+fbar()+
+    h=hd(false,'سجل الأقساط','متبقي هذا الشهر '+fm(s.un)+' ج'+(s.pd?' · مدفوع '+fm(s.pd):''),'filter')+'<div class="sub">'+warn+fbar()+
      (l.length?l.slice().sort(function(a,b){return (remOf(a)>0?0:1)-(remOf(b)>0?0:1)||info(a).d-info(b).d}).map(card).join(''):'<div class="empty">لا توجد أقساط بالاختيار ده</div>')+'</div>';
   }else if(S.tab==='sum'){
     var al=S.inst.filter(function(x){return remOf(x)>0}),sa=stats(S.inst),cl={};al.forEach(function(x){cl[x.pid]=1});
@@ -689,8 +690,8 @@ function openSh(h){$('sh').innerHTML=h;$('ov').classList.add('on')}
 function goFlt(){var e=document.querySelector('.flt');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('flash');setTimeout(function(){e.classList.remove('flash')},1200)}}
 function showDues(){
   var a=S.inst.filter(function(x){return remOf(x)>0}).sort(function(x,y){return info(x).d-info(y).d});
-  var late=a.filter(function(x){return info(x).late}),tot=0;a.forEach(function(x){tot+=dueAmt(x)});
-  openSh('<h3 style="margin:0 0 4px">الاستحقاقات القادمة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:10px">'+a.length+' قسط · متأخر '+late.length+' · إجمالي شهري '+f(tot)+' ج</div>'+(a.length?'<div class="box" style="margin-top:0">'+a.map(row).join('')+'</div>':'<div class="empty">لا توجد أقساط مستحقة</div>'));
+  var late=a.filter(function(x){return info(x).late}),tot=0,pdT=0,pdN=0;a.forEach(function(x){if(isPd(x)){pdT+=dueAmt(x);pdN++}else tot+=dueAmt(x)});
+  openSh('<h3 style="margin:0 0 4px">الاستحقاقات القادمة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:10px">'+(a.length-pdN)+' قسط · متأخر '+late.length+' · متبقي هذا الشهر '+f(tot)+' ج'+(pdN?' · مدفوع '+f(pdT)+' من '+f(tot+pdT):'')+'</div>'+(a.length?'<div class="box" style="margin-top:0">'+a.map(row).join('')+'</div>':'<div class="empty">لا توجد أقساط مستحقة</div>'));
 }
 function closeSh(){$('ov').classList.remove('on')}
 $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeSh()});
