@@ -1114,7 +1114,7 @@ try{if(window.S&&document.getElementById('app').children.length){window.motion()
     var ov=document.getElementById('ov'),rp=document.getElementById('rp');
     if(ov&&ov.classList.contains('on')){closeSheet();return}
     if(rp&&rp.classList.contains('on')){window.__hbSilent=true;try{repClose()}catch(x){}window.__hbSilent=false;return}
-    if(typeof S!=='undefined'&&S&&S.tab&&S.tab!=='home'){try{go('home')}catch(x){};return}
+    if(typeof S!=='undefined'&&S&&S.tab&&S.tab!=='home'){try{go('home')}catch(x){};window.__hbPush();return}
     window.__hbPush();
   });
   try{history.pushState({hb:0},'')}catch(e){}
