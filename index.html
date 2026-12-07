@@ -744,14 +744,14 @@ function matrix(){
   return '<div class="card" style="margin-top:0;overflow-x:auto;padding:6px 4px"><table class="mx" style="min-width:'+(70+(used.length+(other.length?1:0)+1)*58)+'px">'+head+rows+tot+'</table></div><p style="color:var(--mut);font-size:13px;text-align:center">المبلغ اللي كل شخص بيدفعه كل شهر دلوقتي. اضغط على أي رقم لعرض أقساطه</p>';
 }
 function pick(p,a){var pv=document.querySelector('.nav button.on'),pr=pv?pv.getBoundingClientRect():null;S.fp=p;S.fa=a;S.tab='list';save();render();window.scrollTo(0,0);navFly(pr)}
-function openSh(h){$('sh').innerHTML=h;$('ov').classList.add('on')}
+function openSh(h){var __w=$('ov').classList.contains('on');$('sh').innerHTML=h;$('ov').classList.add('on');if(!__w&&window.__hbPush)window.__hbPush()}
 function goFlt(){var e=document.querySelector('.flt');if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('flash');setTimeout(function(){e.classList.remove('flash')},1200)}}
 function showDues(){
   var a=S.inst.filter(function(x){return remOf(x)>0}).sort(function(x,y){return info(x).d-info(y).d});
   var late=a.filter(function(x){return info(x).late}),tot=0,pdT=0,pdN=0;a.forEach(function(x){if(isPd(x)){pdT+=dueAmt(x);pdN++}else tot+=dueAmt(x)});
   openSh('<h3 style="margin:0 0 4px">الاستحقاقات القادمة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:10px">'+(a.length-pdN)+' قسط · متأخر '+late.length+' · متبقي هذا الشهر '+f(tot)+' ج'+(pdN?' · مدفوع '+f(pdT)+' من '+f(tot+pdT):'')+'</div>'+(a.length?'<div class="box" style="margin-top:0">'+a.map(row).join('')+'</div>':'<div class="empty">لا توجد أقساط مستحقة</div>'));
 }
-function closeSh(){$('ov').classList.remove('on')}
+function closeSh(){var __w=$('ov').classList.contains('on');$('ov').classList.remove('on');if(__w&&window.__hbPop&&!window.__hbSilent)window.__hbPop()}
 $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeSh()});
 /* installment form */
 function setApp(k){fApp=k;document.querySelectorAll('#fl button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k)})}
@@ -1100,5 +1100,25 @@ intro();
 /* first render already happened: play first reveal */
 try{if(window.S&&document.getElementById('app').children.length){window.motion()}}catch(e){}
 })();
-</script></body>
-  </html>
+</script>
+<script id="hb-js">
+/* ===== back button bridge: back walks in-app steps, never drops you out ===== */
+(function(){
+  var busy=false;
+  window.__hbSilent=false;
+  window.__hbPush=function(st){try{history.pushState(st||{hb:1},'')}catch(e){}};
+  window.__hbPop=function(){if(busy)return;busy=true;try{history.back()}catch(e){busy=false}};
+  function closeSheet(){window.__hbSilent=true;try{closeSh()}catch(e){}window.__hbSilent=false}
+  window.addEventListener('popstate',function(e){
+    if(busy){busy=false;return}
+    var ov=document.getElementById('ov'),rp=document.getElementById('rp');
+    if(ov&&ov.classList.contains('on')){closeSheet();return}
+    if(rp&&rp.classList.contains('on')){window.__hbSilent=true;try{repClose()}catch(x){}window.__hbSilent=false;return}
+    if(typeof S!=='undefined'&&S&&S.tab&&S.tab!=='home'){try{go('home')}catch(x){};return}
+    window.__hbPush();
+  });
+  try{history.pushState({hb:0},'')}catch(e){}
+})();
+</script>
+</body>
+    </html>
